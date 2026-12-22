@@ -1,0 +1,6 @@
+{
+  "name": "JEXORA AI",
+  "description": "Futuristic AI assistant, Vision AI, Medical Reader, Voice AI, Community, and Messenger supporting English, Bengali, and Arabic.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
