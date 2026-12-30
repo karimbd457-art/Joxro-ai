@@ -27,24 +27,42 @@ object ImageEncodingUtil {
         maxDimension: Int = 1280,
     ): Bitmap? = withContext(Dispatchers.IO) {
         try {
-            val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
-            context.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, bounds)
-            }
-            val largest = max(bounds.outWidth, bounds.outHeight)
-            var sampleSize = 1
-            if (largest > maxDimension && maxDimension > 0) {
-                while (largest / sampleSize > maxDimension * 2) {
-                    sampleSize *= 2
+            val source = android.graphics.ImageDecoder.createSource(context.contentResolver, uri)
+            val decoded = android.graphics.ImageDecoder.decodeBitmap(source) { decoder, info, _ ->
+                decoder.allocator = android.graphics.ImageDecoder.ALLOCATOR_SOFTWARE
+                val w = info.size.width
+                val h = info.size.height
+                val largest = max(w, h)
+                if (maxDimension > 0 && largest > maxDimension) {
+                    val scale = maxDimension.toFloat() / largest.toFloat()
+                    decoder.setTargetSize(
+                        (w * scale).roundToInt().coerceAtLeast(1),
+                        (h * scale).roundToInt().coerceAtLeast(1),
+                    )
                 }
             }
-            val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
-            val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
-                BitmapFactory.decodeStream(stream, null, opts)
-            } ?: return@withContext null
             scaleBitmapIfNeeded(decoded, maxDimension)
         } catch (_: Exception) {
-            null
+            try {
+                val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+                context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream, null, bounds)
+                }
+                val largest = max(bounds.outWidth, bounds.outHeight)
+                var sampleSize = 1
+                if (largest > maxDimension && maxDimension > 0) {
+                    while (largest / sampleSize > maxDimension * 2) {
+                        sampleSize *= 2
+                    }
+                }
+                val opts = BitmapFactory.Options().apply { inSampleSize = sampleSize }
+                val decoded = context.contentResolver.openInputStream(uri)?.use { stream ->
+                    BitmapFactory.decodeStream(stream, null, opts)
+                } ?: return@withContext null
+                scaleBitmapIfNeeded(decoded, maxDimension)
+            } catch (_: Exception) {
+                null
+            }
         }
     }
 

@@ -243,10 +243,10 @@ fun AboutScreen(
                         )
                         ContactActionRow(
                             icon = Icons.Rounded.Email,
-                            label = strings.adminEmailLabel,
+                            label = strings.creatorEmailLabel,
                             value = AppConfig.CREATOR_CONTACT_EMAIL,
                             hint = strings.tapToEmailHint,
-                            testTag = "creator_admin_email",
+                            testTag = "creator_contact_email",
                             onClick = {
                                 runCatching {
                                     val intent = Intent(Intent.ACTION_SENDTO).apply {
@@ -319,7 +319,7 @@ fun AboutScreen(
                         }
                         Spacer(modifier = Modifier.height(8.dp))
                         val commitments = listOf(
-                            "Admin access (${AppConfig.ADMIN_EMAIL}) is strictly verified via Google Sign-In — no hardcoded passwords.",
+                            "Privileged access is strictly verified via Google Sign-In — no hardcoded passwords.",
                             "Medical Reader flags unclear handwriting and never invents medicine names or dosages.",
                             "Messenger supports text, images, and documents only — no audio or video calls.",
                             "Google Drive uses the least-privilege drive.file permission and marks files backed up only after confirmed upload.",
